@@ -4,40 +4,115 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Catálogo de Eletrônicos</title>
+
+    <title>Eletrônicos | Catálogo</title>
 
     <link rel="stylesheet" href="css/style.css">
     <script src="js/script.js" defer></script>
 </head>
+
 <body>
 
     <header class="topo">
-        <h1>Catálogo de Eletrônicos</h1>
-        <p>Análise de produtos e preços</p>
+        <div class="topo-conteudo">
+            <div class="logo">
+                <span class="logo-icon">E</span>
+                <div>
+                    <h1>Electro<span>Catalog</span></h1>
+                    <p>Seu catálogo de eletrônicos</p>
+                </div>
+            </div>
+
+            <span class="status">Catálogo online</span>
+        </div>
     </header>
 
     <main class="container">
 
-        <section>
-            <h2>Resumo dos Produtos</h2>
+        <section class="boas-vindas">
+            <div>
+                <span class="subtitulo">CATÁLOGO DE PRODUTOS</span>
+                <h2>Encontre seus eletrônicos favoritos.</h2>
+                <p>
+                    Consulte produtos, compare preços e encontre
+                    as melhores opções em um só lugar.
+                </p>
+            </div>
+        </section>
+
+        <section class="secao-resumo">
+            <div class="titulo-secao">
+                <div>
+                    <h2>Visão geral</h2>
+                    <p>Acompanhe os dados do catálogo.</p>
+                </div>
+            </div>
+
             <div id="resumo" class="resumo"></div>
         </section>
 
-        <section>
-            <h2>Todos os Produtos</h2>
+        <section class="secao-produtos">
+
+            <div class="titulo-secao">
+                <div>
+                    <h2>Todos os produtos</h2>
+                    <p>Explore os eletrônicos disponíveis.</p>
+                </div>
+            </div>
+
+            <div class="filtros">
+
+                <div class="campo-pesquisa">
+                    <span class="pesquisa-icon">⌕</span>
+                    <input
+                        type="text"
+                        id="pesquisa"
+                        placeholder="Pesquisar produto ou marca..."
+                    >
+                </div>
+
+                <select id="filtro-categoria">
+                    <option value="todos">Todas as categorias</option>
+                </select>
+
+                <select id="ordenacao">
+                    <option value="padrao">Ordenar por</option>
+                    <option value="menor">Menor preço</option>
+                    <option value="maior">Maior preço</option>
+                    <option value="nome">Nome (A-Z)</option>
+                </select>
+
+            </div>
+
+            <div id="contador-produtos" class="contador"></div>
+
             <div id="resultado" class="lista-produtos"></div>
+
         </section>
 
-        <section>
-            <h2>Produtos Baratos</h2>
-            <p id="quantidade-baratos"></p>
+        <section class="secao-baratos">
+
+            <div class="titulo-secao">
+                <div>
+                    <h2>Produtos em destaque</h2>
+                    <p>Confira os produtos com preços mais acessíveis.</p>
+                </div>
+            </div>
+
+            <p id="quantidade-baratos" class="texto-baratos"></p>
+
             <div id="produtos-baratos" class="lista-produtos"></div>
+
         </section>
 
     </main>
 
     <footer>
-        <p>Projeto Integrador - Catálogo de Eletrônicos</p>
+        <div class="footer-conteudo">
+            <h3>ElectroCatalog</h3>
+            <p>Projeto Integrador | Catálogo de Eletrônicos</p>
+            <span>Desenvolvido para fins acadêmicos.</span>
+        </div>
     </footer>
 
 </body>
