@@ -1,5 +1,8 @@
 
-// 1. ARRAY DE OBJETOS
+// ==========================================
+// 1. LISTA DE PRODUTOS
+// ==========================================
+
 const produtos = [
     {
         nome: "Samsung Galaxy A15",
@@ -34,13 +37,19 @@ const produtos = [
 ];
 
 
-// 2. FUNÇÃO PARA CALCULAR O DESCONTO
+// ==========================================
+// 2. CALCULAR DESCONTO
+// ==========================================
+
 function calcularDesconto(preco, desconto = 10) {
     return preco - (preco * desconto / 100);
 }
 
 
-// 3. FUNÇÃO PARA CLASSIFICAR OS PREÇOS
+// ==========================================
+// 3. CLASSIFICAR PREÇOS
+// ==========================================
+
 function classificarPreco(preco) {
 
     if (preco < 1500) {
@@ -55,152 +64,316 @@ function classificarPreco(preco) {
 }
 
 
-// 4. MAP - CALCULAR O PREÇO DE CADA PRODUTO
+// ==========================================
+// 4. ANALISAR PRODUTOS COM MAP
+// ==========================================
+
 const produtosAnalisados = produtos.map(function(produto) {
 
     const precoFinal = calcularDesconto(produto.preco);
 
-    const classificacao = classificarPreco(precoFinal);
-
     return {
         ...produto,
         precoFinal: precoFinal,
-        classificacao: classificacao
+        classificacao: classificarPreco(precoFinal)
     };
 
 });
 
 
-// 5. FILTER - SEPARAR PRODUTOS BARATOS
+// ==========================================
+// 5. FILTRAR PRODUTOS BARATOS
+// ==========================================
+
 const produtosBaratos = produtosAnalisados.filter(function(produto) {
     return produto.classificacao === "barato";
 });
 
 
-// 6. REDUCE - SOMAR OS PREÇOS
+// ==========================================
+// 6. SOMAR VALORES COM REDUCE
+// ==========================================
+
 const valorTotal = produtos.reduce(function(total, produto) {
     return total + produto.preco;
 }, 0);
 
-
-// SOMAR OS PREÇOS COM DESCONTO
 const totalComDesconto = produtosAnalisados.reduce(function(total, produto) {
     return total + produto.precoFinal;
 }, 0);
 
 
-// 7. TESTAR AS FUNÇÕES NO CONSOLE
-console.log(calcularDesconto(100));
-console.log(calcularDesconto(100, 20));
+// ==========================================
+// 7. SELECIONAR ELEMENTOS DO HTML
+// ==========================================
 
-console.log(classificarPreco(900));
-console.log(classificarPreco(2000));
-console.log(classificarPreco(4000));
-
-console.log(produtosAnalisados);
-console.log(produtosBaratos);
-
-
-// 8. SELECIONAR AS ÁREAS DO HTML
 const areaResultado = document.querySelector("#resultado");
 const areaResumo = document.querySelector("#resumo");
 const areaProdutosBaratos = document.querySelector("#produtos-baratos");
+
 const textoQuantidadeBaratos = document.querySelector("#quantidade-baratos");
+const campoPesquisa = document.querySelector("#pesquisa");
+const filtroCategoria = document.querySelector("#filtro-categoria");
+const ordenacao = document.querySelector("#ordenacao");
+const contadorProdutos = document.querySelector("#contador-produtos");
 
 
-// VERIFICAR SE AS ÁREAS EXISTEM
-if (
-    areaResultado !== null &&
-    areaResumo !== null &&
-    areaProdutosBaratos !== null &&
-    textoQuantidadeBaratos !== null
-) {
+// ==========================================
+// 8. FORMATAR PREÇOS
+// ==========================================
 
-    // 9. FUNÇÃO PARA CRIAR OS CARDS
-    function criarCardProduto(produto) {
+function formatarPreco(valor) {
 
-        const card = document.createElement("div");
+    return valor.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+    });
 
-        card.classList.add("produto-card");
-        card.classList.add(produto.classificacao);
+}
 
-        const titulo = document.createElement("h3");
-        titulo.textContent = produto.nome;
 
-        const categoria = document.createElement("p");
-        categoria.textContent = "Categoria: " + produto.categoria;
+// ==========================================
+// 9. CRIAR FILTROS DE CATEGORIA
+// ==========================================
 
-        const marca = document.createElement("p");
-        marca.textContent = "Marca: " + produto.marca;
+function carregarCategorias() {
 
-        const preco = document.createElement("p");
-        preco.textContent = "Preço original: R$ " + produto.preco.toFixed(2);
+    const categorias = [...new Set(
+        produtos.map(function(produto) {
+            return produto.categoria;
+        })
+    )];
 
-        const precoFinal = document.createElement("p");
-        precoFinal.textContent = "Com desconto: R$ " + produto.precoFinal.toFixed(2);
+    categorias.forEach(function(categoria) {
 
-        const classificacao = document.createElement("span");
-        classificacao.classList.add("classificacao");
-        classificacao.textContent = produto.classificacao;
+        const opcao = document.createElement("option");
 
-        card.append(
-            titulo,
-            categoria,
-            marca,
-            preco,
-            precoFinal,
-            classificacao
-        );
+        opcao.value = categoria;
+        opcao.textContent = categoria;
 
-        return card;
+        filtroCategoria.appendChild(opcao);
+
+    });
+
+}
+
+
+// ==========================================
+// 10. CRIAR CARD DE PRODUTO
+// ==========================================
+
+function criarCardProduto(produto) {
+
+    const card = document.createElement("article");
+
+    card.classList.add("produto-card", produto.classificacao);
+
+    const imagem = document.createElement("div");
+    imagem.classList.add("produto-imagem");
+
+    const categoriaVisual = document.createElement("span");
+    categoriaVisual.textContent = produto.categoria;
+
+    imagem.appendChild(categoriaVisual);
+
+    const conteudo = document.createElement("div");
+    conteudo.classList.add("produto-conteudo");
+
+    const marca = document.createElement("span");
+    marca.classList.add("produto-marca");
+    marca.textContent = produto.marca;
+
+    const titulo = document.createElement("h3");
+    titulo.textContent = produto.nome;
+
+    const categoria = document.createElement("p");
+    categoria.classList.add("produto-categoria");
+    categoria.textContent = produto.categoria;
+
+    const precoAntigo = document.createElement("p");
+    precoAntigo.classList.add("preco-antigo");
+    precoAntigo.textContent = formatarPreco(produto.preco);
+
+    const precoFinal = document.createElement("strong");
+    precoFinal.classList.add("preco-final");
+    precoFinal.textContent = formatarPreco(produto.precoFinal);
+
+    const desconto = document.createElement("span");
+    desconto.classList.add("desconto");
+    desconto.textContent = "10% OFF";
+
+    const classificacao = document.createElement("span");
+    classificacao.classList.add("classificacao");
+    classificacao.classList.add(produto.classificacao);
+
+    classificacao.textContent =
+        produto.classificacao === "barato" ? "Preço baixo" :
+        produto.classificacao === "medio" ? "Preço médio" :
+        "Preço alto";
+
+    const linhaPreco = document.createElement("div");
+    linhaPreco.classList.add("linha-preco");
+
+    linhaPreco.append(precoFinal, desconto);
+
+    conteudo.append(
+        marca,
+        titulo,
+        categoria,
+        precoAntigo,
+        linhaPreco,
+        classificacao
+    );
+
+    card.append(imagem, conteudo);
+
+    return card;
+
+}
+
+
+// ==========================================
+// 11. MOSTRAR PRODUTOS NA TELA
+// ==========================================
+
+function mostrarProdutos(lista) {
+
+    areaResultado.innerHTML = "";
+
+    if (lista.length === 0) {
+
+        const mensagem = document.createElement("div");
+
+        mensagem.classList.add("mensagem-vazia");
+
+        mensagem.textContent =
+            "Nenhum produto encontrado. Tente outra pesquisa.";
+
+        areaResultado.appendChild(mensagem);
+
+        return;
     }
 
+    lista.forEach(function(produto) {
 
-    // 10. MOSTRAR TODOS OS PRODUTOS
-    produtosAnalisados.forEach(function(produto) {
+        areaResultado.appendChild(criarCardProduto(produto));
 
-        const card = criarCardProduto(produto);
+    });
 
-        areaResultado.append(card);
+}
+
+
+// ==========================================
+// 12. PESQUISAR E FILTRAR PRODUTOS
+// ==========================================
+
+function filtrarProdutos() {
+
+    const pesquisa = campoPesquisa.value.toLowerCase().trim();
+
+    const categoriaSelecionada = filtroCategoria.value;
+
+    let listaFiltrada = produtosAnalisados.filter(function(produto) {
+
+        const correspondePesquisa =
+            produto.nome.toLowerCase().includes(pesquisa) ||
+            produto.marca.toLowerCase().includes(pesquisa);
+
+        const correspondeCategoria =
+            categoriaSelecionada === "todos" ||
+            produto.categoria === categoriaSelecionada;
+
+        return correspondePesquisa && correspondeCategoria;
 
     });
 
 
-    // 11. MOSTRAR SOMENTE OS PRODUTOS BARATOS
+    // Ordenar produtos
+
+    if (ordenacao.value === "menor") {
+
+        listaFiltrada.sort(function(a, b) {
+            return a.precoFinal - b.precoFinal;
+        });
+
+    } else if (ordenacao.value === "maior") {
+
+        listaFiltrada.sort(function(a, b) {
+            return b.precoFinal - a.precoFinal;
+        });
+
+    } else if (ordenacao.value === "nome") {
+
+        listaFiltrada.sort(function(a, b) {
+            return a.nome.localeCompare(b.nome);
+        });
+
+    }
+
+    mostrarProdutos(listaFiltrada);
+
+    contadorProdutos.textContent =
+        "Exibindo " + listaFiltrada.length +
+        " de " + produtos.length + " produtos.";
+
+}
+
+
+// ==========================================
+// 13. MOSTRAR PRODUTOS BARATOS
+// ==========================================
+
+function mostrarProdutosBaratos() {
+
+    areaProdutosBaratos.innerHTML = "";
+
     produtosBaratos.forEach(function(produto) {
 
-        areaProdutosBaratos.append(criarCardProduto(produto));
+        areaProdutosBaratos.appendChild(criarCardProduto(produto));
 
     });
 
     textoQuantidadeBaratos.textContent =
-        "Encontramos " + produtosBaratos.length + " produto(s) barato(s).";
+        produtosBaratos.length +
+        " produto(s) encontrado(s) com classificação de preço baixo.";
+
+}
 
 
-    // 12. MOSTRAR O RESUMO
+// ==========================================
+// 14. MOSTRAR RESUMO DO CATÁLOGO
+// ==========================================
+
+function mostrarResumo() {
+
+    areaResumo.innerHTML = "";
+
     const resumoItens = [
         {
             titulo: "Produtos cadastrados",
-            valor: produtos.length
+            valor: produtos.length,
+            descricao: "Total disponível"
         },
         {
             titulo: "Valor total",
-            valor: "R$ " + valorTotal.toFixed(2)
+            valor: formatarPreco(valorTotal),
+            descricao: "Sem descontos"
         },
         {
             titulo: "Total com desconto",
-            valor: "R$ " + totalComDesconto.toFixed(2)
+            valor: formatarPreco(totalComDesconto),
+            descricao: "Com 10% de desconto"
         },
         {
             titulo: "Produtos baratos",
-            valor: produtosBaratos.length
+            valor: produtosBaratos.length,
+            descricao: "Preços abaixo de R$ 1.500"
         }
     ];
 
     resumoItens.forEach(function(item) {
 
         const card = document.createElement("div");
-
         card.classList.add("resumo-card");
 
         const titulo = document.createElement("span");
@@ -209,14 +382,54 @@ if (
         const valor = document.createElement("strong");
         valor.textContent = item.valor;
 
-        card.append(titulo, valor);
+        const descricao = document.createElement("small");
+        descricao.textContent = item.descricao;
 
-        areaResumo.append(card);
+        card.append(titulo, valor, descricao);
+
+        areaResumo.appendChild(card);
 
     });
 
-} else {
-
-    console.error("Não foi possível encontrar as áreas do HTML.");
-
 }
+
+
+// ==========================================
+// 15. ATIVAR EVENTOS DOS FILTROS
+// ==========================================
+
+campoPesquisa.addEventListener("input", filtrarProdutos);
+
+filtroCategoria.addEventListener("change", filtrarProdutos);
+
+ordenacao.addEventListener("change", filtrarProdutos);
+
+
+// ==========================================
+// 16. INICIAR CATÁLOGO
+// ==========================================
+
+carregarCategorias();
+
+mostrarResumo();
+
+filtrarProdutos();
+
+mostrarProdutosBaratos();
+
+
+// ==========================================
+// 17. TESTAR FUNÇÕES NO CONSOLE
+// ==========================================
+
+console.log("Produtos analisados:", produtosAnalisados);
+
+console.log("Produtos baratos:", produtosBaratos);
+
+console.log("Valor total:", formatarPreco(valorTotal));
+
+console.log("Total com desconto:", formatarPreco(totalComDesconto));
+
+console.log("Teste de desconto:", calcularDesconto(100));
+
+console.log("Teste de classificação:", classificarPreco(900));
